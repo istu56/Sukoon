@@ -1,16 +1,15 @@
-FROM python:3.12-slim
+FROM nikolaik/python-nodejs:python3.10-nodejs20
 
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends git ffmpeg build-essential libssl-dev && \
-    rm -rf /var/lib/apt/lists/*
+RUN curl -L https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz \
+    -o ffmpeg.tar.xz && \
+    tar -xJf ffmpeg.tar.xz && \
+    mv ffmpeg-*-static/ffmpeg /usr/local/bin/ && \
+    mv ffmpeg-*-static/ffprobe /usr/local/bin/ && \
+    rm -rf ffmpeg*
 
-WORKDIR /app
+COPY . /app/
+WORKDIR /app/
 
-COPY requirements.txt .
+RUN pip3 install --no-cache-dir -r requirements.txt
 
-RUN pip install --no-cache-dir -U pip && \
-    pip install --no-cache-dir -r requirements.txt
-
-COPY . .
-
-CMD ["python3", "-m", "VIVAANXMUSIC"]
+CMD ["bash", "start"]
